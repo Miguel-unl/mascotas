@@ -1,0 +1,99 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Listado de Pacientes</ui:define>
+
+    <ui:define name="content">
+        <h:form id="form">
+            <p:growl id="msgs" showDetail="true"/>
+
+            <div class="card">
+                <p:toolbar>
+                    <p:toolbarGroup>
+                        <p:commandButton value="Nueva Mascota" icon="pi pi-plus"
+                                         actionListener="#{petRegistrationBean.prepareCreate}"
+                                         update=":dialogs:manage-content"
+                                         oncomplete="PF('manageDialog').show()"
+                                         styleClass="ui-button-success" style="margin-right: .5rem">
+                            <p:resetInput target=":dialogs:manage-content" />
+                        </p:commandButton>
+                    </p:toolbarGroup>
+                </p:toolbar>
+
+                <p:dataTable id="dt-pets" widgetVar="dtPets" var="pet" value="#{petListBean.pets}"
+                             paginator="true" rows="10" reflow="true" emptyMessage="No se encontraron mascotas.">
+
+                    <f:facet name="header">Pacientes</f:facet>
+
+                    <p:column headerText="Nombre">
+                        <h:outputText value="#{pet.name}" style="font-weight: bold"/>
+                    </p:column>
+                    <p:column headerText="Especie">
+                        <h:outputText value="#{pet.species}"/>
+                    </p:column>
+                    <p:column headerText="Raza">
+                        <h:outputText value="#{pet.breed}"/>
+                    </p:column>
+
+                    <p:column headerText="Dueño">
+                        <h:outputText value="#{pet.owner.firstName} #{pet.owner.lastName}"
+                                      rendered="#{not empty pet.owner}"
+                                      style="font-weight: bold; color: #2c3e50;" />
+
+                        <h:panelGroup rendered="#{empty pet.owner}">
+                            <i class="pi pi-exclamation-triangle" style="color: orange"></i>
+                            <h:outputText value=" ID: #{pet.ownerId}" style="color: red; font-size: small;" />
+                        </h:panelGroup>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </h:form>
+
+        <h:form id="dialogs">
+            <p:dialog header="Registrar Paciente" showEffect="fade" modal="true" widgetVar="manageDialog" responsive="true" width="600">
+                <p:outputPanel id="manage-content" class="ui-fluid">
+                    <div class="field">
+                        <p:outputLabel value="Seleccionar Dueño" for="acClient"/>
+                        <p:autoComplete id="acClient" value="#{petRegistrationBean.selectedExistingClient}"
+                                        completeMethod="#{petRegistrationBean.completeClient}"
+                                        var="c" itemLabel="#{c.firstName} #{c.lastName}" itemValue="#{c}"
+                                        converter="#{clientConverter}" forceSelection="true"
+                                        placeholder="Buscar por nombre..." scrollHeight="250" dropdown="true" required="true">
+                            <p:column>
+                                #{c.firstName} #{c.lastName} (ID: #{c.identification})
+                            </p:column>
+                        </p:autoComplete>
+                    </div>
+                    <div class="field">
+                        <p:outputLabel for="pname" value="Nombre Mascota"/>
+                        <p:inputText id="pname" value="#{petRegistrationBean.pet.name}" required="true"/>
+                    </div>
+                    <div class="formgrid grid">
+                        <div class="field col">
+                            <p:outputLabel for="species" value="Especie"/>
+                            <p:selectOneMenu id="species" value="#{petRegistrationBean.pet.species}" editable="true">
+                                <f:selectItem itemLabel="Perro" itemValue="Perro"/>
+                                <f:selectItem itemLabel="Gato" itemValue="Gato"/>
+                            </p:selectOneMenu>
+                        </div>
+                    </div>
+                </p:outputPanel>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Guardar" icon="pi pi-check"
+                                     actionListener="#{petRegistrationBean.saveAll}"
+                                     action="#{petListBean.refresh}"
+                                     update="manage-content form:msgs form:dt-pets"
+                                     process="manage-content @this"
+                                     oncomplete="if (!args.validationFailed) PF('manageDialog').hide()" />
+
+                    <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('manageDialog').hide()" class="ui-button-secondary" />
+                </f:facet>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+</ui:composition>

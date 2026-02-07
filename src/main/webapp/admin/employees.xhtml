@@ -1,0 +1,169 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Gestión de Empleados</ui:define>
+
+    <ui:define name="content">
+
+        <h:panelGroup rendered="#{userSessionBean.currentUser.role != 'ADMIN'}">
+            <div style="text-align: center; margin-top: 50px;">
+                <i class="pi pi-lock" style="font-size: 4rem; color: #e74c3c;"></i>
+                <h1>Acceso Denegado</h1>
+                <p>Solo los administradores pueden gestionar usuarios.</p>
+                <p:button value="Volver al Inicio" outcome="/index.xhtml"/>
+            </div>
+        </h:panelGroup>
+
+        <h:panelGroup rendered="#{userSessionBean.currentUser.role == 'ADMIN'}">
+
+            <h:form id="form">
+                <div class="card crud-demo">
+                    <p:growl id="messages" showDetail="true" />
+
+                    <p:toolbar>
+                        <p:toolbarGroup>
+                            <p:commandButton value="Nuevo Empleado" icon="pi pi-plus"
+                                             actionListener="#{employeeBean.prepareCreate}"
+                                             update=":dialogs:manage-content"
+                                             oncomplete="PF('manageDialog').show()"
+                                             styleClass="ui-button-success" style="margin-right: .5rem">
+                                <p:resetInput target=":dialogs:manage-content" />
+                            </p:commandButton>
+                        </p:toolbarGroup>
+                    </p:toolbar>
+
+                    <p:dataTable id="dt-employees" widgetVar="dtEmployees" var="emp"
+                                 value="#{employeeBean.employees}"
+                                 reflow="true" styleClass="products-table"
+                                 paginator="true" rows="10" rowSelectMode="add" paginatorPosition="bottom">
+
+                        <f:facet name="header">
+                            <div class="products-table-header">
+                                <span style="font-weight: bold">Listado de Personal</span>
+                            </div>
+                        </f:facet>
+
+                        <p:column headerText="Nombre Completo" sortBy="#{emp.lastName}">
+                            <h:outputText value="#{emp.firstName} #{emp.lastName}" />
+                        </p:column>
+
+                        <p:column headerText="Usuario" sortBy="#{emp.username}">
+                            <h:outputText value="#{emp.username}" />
+                        </p:column>
+
+                        <p:column headerText="Rol" sortBy="#{emp.role}">
+                            <span class="customer-badge status-#{emp.role.name().toLowerCase()}">
+                                #{emp.role}
+                            </span>
+                        </p:column>
+
+                        <p:column headerText="Cédula">
+                            <h:outputText value="#{emp.identification}" />
+                        </p:column>
+
+                        <p:column exportable="false">
+                            <p:commandButton icon="pi pi-pencil" update=":dialogs:manage-content"
+                                             oncomplete="PF('manageDialog').show()"
+                                             styleClass="edit-button rounded-button ui-button-success"
+                                             process="@this"
+                                             title="Editar">
+                                <f:setPropertyActionListener value="#{emp}" target="#{employeeBean.currentEmployee}" />
+                                <p:resetInput target=":dialogs:manage-content" />
+                            </p:commandButton>
+
+                            <p:commandButton class="ui-button-danger rounded-button" icon="pi pi-trash"
+                                             process="@this"
+                                             oncomplete="PF('deleteDialog').show()"
+                                             title="Eliminar">
+                                <f:setPropertyActionListener value="#{emp}" target="#{employeeBean.currentEmployee}" />
+                            </p:commandButton>
+                        </p:column>
+                    </p:dataTable>
+                </div>
+            </h:form>
+
+            <h:form id="dialogs">
+
+                <p:dialog header="Detalles del Empleado" showEffect="fade" modal="true"
+                          widgetVar="manageDialog" responsive="true">
+
+                    <p:outputPanel id="manage-content" class="ui-fluid">
+                        <p:outputPanel rendered="#{not empty employeeBean.currentEmployee}">
+
+                            <div class="field">
+                                <p:outputLabel for="name" value="Nombres" />
+                                <p:inputText id="name" value="#{employeeBean.currentEmployee.firstName}" required="true" />
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="lastname" value="Apellidos" />
+                                <p:inputText id="lastname" value="#{employeeBean.currentEmployee.lastName}" required="true" />
+                            </div>
+
+                            <div class="formgrid grid">
+                                <div class="field col">
+                                    <p:outputLabel for="ident" value="Cédula" />
+                                    <p:inputText id="ident" value="#{employeeBean.currentEmployee.identification}" />
+                                </div>
+                                <div class="field col">
+                                    <p:outputLabel for="phone" value="Teléfono" />
+                                    <p:inputText id="phone" value="#{employeeBean.currentEmployee.phone}" />
+                                </div>
+                            </div>
+
+                            <p:divider />
+
+                            <div class="field">
+                                <p:outputLabel for="role" value="Rol de Sistema (Permisos)" />
+                                <p:selectOneMenu id="role" value="#{employeeBean.currentEmployee.role}" required="true">
+                                    <f:selectItem itemLabel="Seleccione..." itemValue=""/>
+                                    <f:selectItems value="#{employeeBean.roles}" var="r" itemLabel="#{r}" itemValue="#{r}"/>
+                                </p:selectOneMenu>
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="user" value="Usuario (Login)" />
+                                <p:inputText id="user" value="#{employeeBean.currentEmployee.username}" required="true" />
+                            </div>
+
+                            <div class="field">
+                                <p:outputLabel for="pass" value="Contraseña" />
+                                <p:password id="pass" value="#{employeeBean.currentEmployee.password}"
+                                            toggleMask="true" redisplay="true"
+                                            required="#{employeeBean.currentEmployee.id == null}"
+                                            placeholder="Dejar vacío si no desea cambiarla (en edición)"/>
+                            </div>
+
+                        </p:outputPanel>
+                    </p:outputPanel>
+
+                    <f:facet name="footer">
+                        <p:commandButton value="Guardar" icon="pi pi-check"
+                                         actionListener="#{employeeBean.save}"
+                                         update="manage-content form:messages form:dt-employees"
+                                         process="manage-content @this"
+                                         oncomplete="if (!args.validationFailed) PF('manageDialog').hide()" />
+                        <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('manageDialog').hide()"
+                                         class="ui-button-secondary" />
+                    </f:facet>
+                </p:dialog>
+
+                <p:confirmDialog widgetVar="deleteDialog" showEffect="fade" width="300"
+                                 message="¿Está seguro de eliminar este usuario?" header="Confirmar" severity="warn">
+                    <p:commandButton value="Sí" icon="pi pi-check"
+                                     actionListener="#{employeeBean.delete(employeeBean.currentEmployee.id)}"
+                                     process="@this"
+                                     oncomplete="PF('deleteDialog').hide()"
+                                     update="form:dt-employees form:messages" />
+                    <p:commandButton value="No" type="button" styleClass="ui-button-secondary" icon="pi pi-times"
+                                     onclick="PF('deleteDialog').hide()" />
+                </p:confirmDialog>
+
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

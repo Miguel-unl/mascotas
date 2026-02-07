@@ -1,0 +1,59 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Ingreso al Sistema</ui:define>
+
+    <ui:define name="content">
+
+        <div style="display: flex; justify-content: center; align-items: center; height: 70vh;">
+
+            <p:card style="width: 25rem; margin-bottom: 2em; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+                <f:facet name="title">
+                    <div style="text-align: center;">
+                        <i class="pi pi-user" style="font-size: 2rem; color: #2c3e50;"></i>
+                        <br/>
+                        Bienvenido
+                    </div>
+                </f:facet>
+
+                <h:form id="loginForm">
+                    <p:messages showDetail="true" closable="true">
+                        <p:autoUpdate/>
+                    </p:messages>
+
+                    <div class="field" style="margin-bottom: 1.5rem;">
+                        <span class="ui-float-label">
+                            <p:inputText id="username" value="#{userSessionBean.username}" style="width: 100%"/>
+                            <p:outputLabel for="username" value="Usuario"/>
+                        </span>
+                    </div>
+
+                    <div class="field" style="margin-bottom: 2rem;">
+                        <span class="ui-float-label">
+                            <p:password id="password" value="#{userSessionBean.password}" toggleMask="true" redisplay="true" style="width: 100%"/>
+                            <p:outputLabel for="password" value="Contraseña"/>
+                        </span>
+                    </div>
+
+                    <p:commandButton value="Iniciar Sesión"
+                                     action="#{userSessionBean.login}"
+                                     icon="pi pi-sign-in"
+                                     styleClass="ui-button-raised ui-button-primary"
+                                     style="width: 100%; font-weight: bold;"
+                                     ajax="false" />
+
+                    <div style="text-align: center; margin-top: 15px; font-size: 0.8rem; color: #888;">
+                        <p>Si olvidaste tu contraseña, contacta al administrador.</p>
+                        <p>Credenciales demo: <b>admin / admin123</b></p>
+                    </div>
+                </h:form>
+            </p:card>
+
+        </div>
+    </ui:define>
+
+</ui:composition>

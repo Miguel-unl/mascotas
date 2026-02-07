@@ -1,0 +1,102 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Gestión de Servicios</ui:define>
+
+    <ui:define name="content">
+        <h:form id="form">
+            <p:growl id="messages" showDetail="true" />
+
+            <div class="card">
+                <p:toolbar>
+                    <p:toolbarGroup>
+                        <p:commandButton value="Nuevo Servicio" icon="pi pi-plus"
+                                         actionListener="#{serviceBean.prepareCreate}"
+                                         update=":dialogs:manage-content"
+                                         oncomplete="PF('manageDialog').show()"
+                                         styleClass="ui-button-success" style="margin-right: .5rem">
+                            <p:resetInput target=":dialogs:manage-content" />
+                        </p:commandButton>
+                    </p:toolbarGroup>
+                </p:toolbar>
+
+                <p:dataTable id="dt-services" widgetVar="dtServices" var="srv"
+                             value="#{serviceBean.services}"
+                             reflow="true" paginator="true" rows="10" paginatorPosition="bottom">
+
+                    <f:facet name="header">Catálogo de Servicios</f:facet>
+
+                    <p:column headerText="Nombre del Servicio" sortBy="#{srv.name}">
+                        <h:outputText value="#{srv.name}" />
+                    </p:column>
+
+                    <p:column headerText="Descripción">
+                        <h:outputText value="#{srv.description}" />
+                    </p:column>
+
+                    <p:column headerText="Precio" sortBy="#{srv.price}">
+                        <h:outputText value="#{srv.price}">
+                            <f:convertNumber type="currency" currencySymbol="$" />
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column exportable="false">
+                        <p:commandButton icon="pi pi-pencil" update=":dialogs:manage-content"
+                                         oncomplete="PF('manageDialog').show()"
+                                         styleClass="edit-button rounded-button ui-button-success"
+                                         process="@this">
+                            <f:setPropertyActionListener value="#{srv}" target="#{serviceBean.currentService}" />
+                            <p:resetInput target=":dialogs:manage-content" />
+                        </p:commandButton>
+
+                        <p:commandButton class="ui-button-danger rounded-button" icon="pi pi-trash"
+                                         process="@this" oncomplete="PF('deleteDialog').show()">
+                            <f:setPropertyActionListener value="#{srv}" target="#{serviceBean.currentService}" />
+                        </p:commandButton>
+                    </p:column>
+                </p:dataTable>
+            </div>
+        </h:form>
+
+        <h:form id="dialogs">
+            <p:dialog header="Detalles del Servicio" showEffect="fade" modal="true" widgetVar="manageDialog" responsive="true">
+                <p:outputPanel id="manage-content" class="ui-fluid">
+                    <p:outputPanel rendered="#{not empty serviceBean.currentService}">
+                        <div class="field">
+                            <p:outputLabel for="name" value="Nombre" />
+                            <p:inputText id="name" value="#{serviceBean.currentService.name}" required="true" />
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="desc" value="Descripción" />
+                            <p:inputTextarea id="desc" value="#{serviceBean.currentService.description}" />
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="price" value="Precio" />
+                            <p:inputNumber id="price" value="#{serviceBean.currentService.price}" symbol="$" symbolPosition="p" required="true"/>
+                        </div>
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Guardar" icon="pi pi-check" actionListener="#{serviceBean.save}"
+                                     update="manage-content form:messages form:dt-services"
+                                     process="manage-content @this"
+                                     oncomplete="if (!args.validationFailed) PF('manageDialog').hide()" />
+                    <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('manageDialog').hide()" class="ui-button-secondary" />
+                </f:facet>
+            </p:dialog>
+
+            <p:confirmDialog widgetVar="deleteDialog" showEffect="fade" width="300"
+                             message="¿Borrar este servicio?" header="Confirmar" severity="warn">
+                <p:commandButton value="Sí" icon="pi pi-check" actionListener="#{serviceBean.delete}"
+                                 process="@this" oncomplete="PF('deleteDialog').hide()"
+                                 update="form:dt-services form:messages" />
+                <p:commandButton value="No" type="button" styleClass="ui-button-secondary" icon="pi pi-times" onclick="PF('deleteDialog').hide()" />
+            </p:confirmDialog>
+        </h:form>
+    </ui:define>
+</ui:composition>

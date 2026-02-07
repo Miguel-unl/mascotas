@@ -1,0 +1,150 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Dashboard - VetManager</ui:define>
+
+    <ui:define name="content">
+
+        <div class="card" style="margin-bottom: 20px; border-left: 4px solid #3498db; padding-left: 15px;">
+            <h2 style="color: #2c3e50; font-weight: 300; margin: 0;">
+                Bienvenido, <span style="font-weight: bold;">#{userSessionBean.currentUser.firstName}</span>.
+            </h2>
+            <p style="color: #7f8c8d; margin: 5px 0 0 0;">Rol: #{userSessionBean.currentUser.role}</p>
+        </div>
+
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 30px;">
+            <p:card style="flex: 1; min-width: 250px;">
+                <f:facet name="title">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-size: 1rem; color: #555;">Agenda Hoy</span>
+                        <i class="pi pi-calendar" style="font-size: 1.5rem; color: #3498db;"></i>
+                    </div>
+                </f:facet>
+                <div style="font-size: 2.5rem; font-weight: bold; color: #2c3e50;">
+                    #{dashboardBean.appointmentsTodayCount}
+                </div>
+                <p class="m-0 text-secondary">Pacientes programados</p>
+            </p:card>
+
+            <p:card style="flex: 1; min-width: 250px;">
+                <f:facet name="title">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="font-size: 1rem; color: #555;">Pacientes Totales</span>
+                        <i class="pi pi-heart" style="font-size: 1.5rem; color: #e74c3c;"></i>
+                    </div>
+                </f:facet>
+                <div style="font-size: 2.5rem; font-weight: bold; color: #2c3e50;">
+                    #{dashboardBean.totalClients}
+                </div>
+                <p class="m-0 text-secondary">Registrados en base de datos</p>
+            </p:card>
+
+            <p:outputPanel rendered="#{userSessionBean.currentUser.role == 'ADMIN'}" style="flex: 1; min-width: 250px;">
+                <p:card style="background: #fff8e1; border: 1px solid #f1c40f;">
+                    <f:facet name="title">
+                        <div style="display: flex; justify-content: space-between;">
+                            <span style="font-size: 1rem; color: #d35400;">Ingresos Día</span>
+                            <i class="pi pi-dollar" style="font-size: 1.5rem; color: #f39c12;"></i>
+                        </div>
+                    </f:facet>
+                    <div style="font-size: 2.5rem; font-weight: bold; color: #d35400;">
+                        <h:outputText value="#{dashboardBean.todaysIncome}">
+                            <f:convertNumber type="currency" currencySymbol="$" />
+                        </h:outputText>
+                    </div>
+                    <p class="m-0" style="color: #d35400;">Solo visible para Admin</p>
+                </p:card>
+            </p:outputPanel>
+        </div>
+
+        <div class="grid">
+
+            <div class="col-12 md:col-4">
+                <p:panel header="Operaciones Rápidas" style="height: 100%">
+                    <div style="display: flex; flex-direction: column; gap: 15px;">
+
+                        <p:button outcome="/register-pet.xhtml"
+                                  value="Nuevo Ingreso Completo"
+                                  icon="pi pi-user-plus"
+                                  styleClass="ui-button-raised ui-button-success"
+                                  style="height: 60px; font-weight: bold; text-align: left; padding-left: 20px;">
+                            <f:param name="returnTo" value="dashboard"/>
+                        </p:button>
+                        <small style="color: gray; margin-top: -10px; margin-bottom: 10px;">
+                            Registra un cliente nuevo y su mascota simultáneamente.
+                        </small>
+
+                        <p:button outcome="/appointments/agenda.xhtml"
+                                  value="Agendar Cita"
+                                  icon="pi pi-calendar-plus"
+                                  styleClass="ui-button-raised ui-button-info"
+                                  style="height: 60px; font-weight: bold; text-align: left; padding-left: 20px;"/>
+
+                        <p:button outcome="/pets/list.xhtml"
+                                  value="Buscar Paciente"
+                                  icon="pi pi-search"
+                                  styleClass="ui-button-outlined ui-button-secondary"
+                                  style="height: 50px;"/>
+                    </div>
+                </p:panel>
+
+                <p:outputPanel rendered="#{userSessionBean.currentUser.role == 'ADMIN'}" style="margin-top: 20px;">
+                    <p:panel header="Administración" toggleable="true" collapsed="false">
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <p:button outcome="/admin/employees.xhtml" value="Gestionar Empleados" icon="pi pi-users" styleClass="ui-button-warning"/>
+                            <p:button outcome="/admin/services.xhtml" value="Gestionar Servicios" icon="pi pi-tags" styleClass="ui-button-warning"/>
+                        </div>
+                    </p:panel>
+                </p:outputPanel>
+            </div>
+
+            <div class="col-12 md:col-8">
+                <p:card style="height: 100%">
+                    <f:facet name="title">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="pi pi-list" style="font-size: 1.2rem;"></i>
+                            <span>Agenda del Día: <h:outputText value="#{now}"><f:convertDateTime pattern="dd/MM/yyyy" type="localDate"/></h:outputText></span>
+                        </div>
+                    </f:facet>
+
+                    <p:dataTable value="#{dashboardBean.todayAppointments}" var="app"
+                                 emptyMessage="No hay citas programadas para hoy."
+                                 reflow="true" size="small" rows="5" paginator="true" paginatorPosition="bottom">
+
+                        <p:column headerText="Hora" sortBy="#{app.dateTime}" style="width: 100px; font-weight: bold;">
+                            <h:outputText value="#{app.dateTime}">
+                                <f:convertDateTime pattern="HH:mm" type="localDateTime"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Paciente">
+                            <h:outputText value="#{app.pet.name}" style="font-weight: bold; color: #2c3e50;"/>
+                            <br/>
+                            <small>#{app.pet.species} - #{app.pet.breed}</small>
+                        </p:column>
+
+                        <p:column headerText="Dueño">
+                            <i class="pi pi-user" style="font-size: 0.8rem"></i>
+                            <h:outputText value=" #{app.pet.owner.firstName} #{app.pet.owner.lastName}" />
+                        </p:column>
+
+                        <p:column headerText="Servicios">
+                            <p:tag value="#{app.serviceSummary}" severity="info" rounded="true"/>
+                        </p:column>
+
+                        <p:column style="width: 50px; text-align: center;">
+                            <p:button icon="pi pi-pencil" styleClass="rounded-button ui-button-flat"
+                                      outcome="/appointments/agenda.xhtml" title="Gestionar"/>
+                        </p:column>
+
+                    </p:dataTable>
+                </p:card>
+            </div>
+        </div>
+
+    </ui:define>
+</ui:composition>

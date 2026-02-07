@@ -1,0 +1,207 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Agenda de Citas</ui:define>
+
+    <ui:define name="content">
+        <h:form id="form">
+            <p:growl id="msgs" showDetail="true"/>
+
+            <div class="card">
+                <p:toolbar>
+                    <p:toolbarGroup>
+                        <p:commandButton value="Nueva Cita" icon="pi pi-calendar-plus"
+                                         actionListener="#{appointmentBean.prepareCreate}"
+                                         update=":dialogs:manage-content"
+                                         oncomplete="PF('manageDialog').show()"
+                                         styleClass="ui-button-primary" style="margin-right: .5rem">
+                            <p:resetInput target=":dialogs:manage-content" />
+                        </p:commandButton>
+                    </p:toolbarGroup>
+                </p:toolbar>
+
+                <p:dataTable id="dt-appointments" widgetVar="dtAppointments" var="app"
+                             value="#{appointmentBean.appointments}"
+                             paginator="true" rows="10" reflow="true">
+
+                    <f:facet name="header">Agenda Médica</f:facet>
+
+                    <p:column headerText="Fecha/Hora" sortBy="#{app.dateTime}">
+                        <h:outputText value="#{app.dateTime}">
+                            <f:convertDateTime pattern="dd/MM/yyyy HH:mm" type="localDateTime"/>
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="Dueño" filterBy="#{appointmentBean.getClientName(app.clientId)}" filterMatchMode="contains">
+                        <h:outputText value="#{appointmentBean.getClientName(app.clientId)}"/>
+                    </p:column>
+
+                    <p:column headerText="Paciente" filterBy="#{appointmentBean.getPetName(app.petId)}" filterMatchMode="contains">
+                        <span style="font-weight: bold">#{appointmentBean.getPetName(app.petId)}</span>
+                    </p:column>
+
+                    <p:column headerText="Veterinario">
+                        <h:outputText value="#{appointmentBean.getEmployeeName(app.employeeId)}"/>
+                    </p:column>
+
+                    <p:column headerText="Estado">
+                        <p:tag value="#{app.status}"
+                               severity="#{app.status == 'PENDIENTE' ? 'warning' : (app.status == 'FINALIZADA' ? 'success' : 'danger')}"/>
+                    </p:column>
+
+                    <p:column headerText="Total">
+                        <h:outputText value="#{app.totalAmount}">
+                            <f:convertNumber type="currency" currencySymbol="$" />
+                        </h:outputText>
+                    </p:column>
+
+                    <p:column headerText="Acciones" exportable="false" style="text-align: center; width: 120px;">
+
+                        <p:commandButton icon="pi pi-pencil"
+                                         update=":dialogs:manage-content"
+                                         oncomplete="PF('manageDialog').show()"
+                                         actionListener="#{appointmentBean.prepareEdit(app)}"
+                                         styleClass="edit-button rounded-button ui-button-info ui-button-outlined"
+                                         process="@this"
+                                         title="Modificar Cita">
+                            <p:resetInput target=":dialogs:manage-content" />
+                        </p:commandButton>
+
+                        <p:commandButton icon="pi pi-check-circle"
+                                         update=":attendDialogForm:attend-content"
+                                         oncomplete="PF('attendDialog').show()"
+                                         actionListener="#{appointmentBean.prepareAttend(app)}"
+                                         styleClass="rounded-button ui-button-success"
+                                         process="@this"
+                                         style="margin-left: 5px;"
+                                         title="Atender / Finalizar">
+                            <p:resetInput target=":attendDialogForm:attend-content" />
+                        </p:commandButton>
+
+                    </p:column>
+
+                </p:dataTable>
+            </div>
+        </h:form>
+
+        <h:form id="dialogs">
+            <p:dialog header="Datos de la Cita" showEffect="fade" modal="true" widgetVar="manageDialog" responsive="true" width="700">
+                <p:outputPanel id="manage-content" class="ui-fluid">
+
+                    <div class="field">
+                        <p:outputLabel for="date" value="Fecha y Hora"/>
+                        <p:datePicker id="date" value="#{appointmentBean.appointment.dateTime}"
+                                      showTime="true" pattern="dd/MM/yyyy HH:mm" stepMinute="15" required="true"/>
+                    </div>
+
+                    <div class="formgrid grid">
+                        <div class="field col-12 md:col-6">
+                            <p:outputLabel value="Cliente (Dueño)" for="acClient"/>
+                            <p:autoComplete id="acClient" value="#{appointmentBean.selectedClient}"
+                                            completeMethod="#{appointmentBean.completeClient}"
+                                            var="c" itemLabel="#{c.firstName} #{c.lastName}" itemValue="#{c}"
+                                            converter="#{clientConverter}" forceSelection="true"
+                                            placeholder="Buscar Cliente..." dropdown="true" required="true">
+                                <p:column>#{c.firstName} #{c.lastName}</p:column>
+                                <p:column>#{c.identification}</p:column>
+                                <p:ajax event="itemSelect" listener="#{appointmentBean.onClientSelect}" update="menuPet msgPet"/>
+                            </p:autoComplete>
+                        </div>
+
+                        <div class="field col-12 md:col-6">
+                            <p:outputLabel value="Paciente (Mascota)" for="menuPet"/>
+                            <p:selectOneMenu id="menuPet" value="#{appointmentBean.appointment.petId}" required="true">
+                                <f:selectItem itemLabel="Seleccione mascota..." itemValue=""/>
+                                <f:selectItems value="#{appointmentBean.clientPets}" var="p"
+                                               itemLabel="#{p.name} (#{p.species})" itemValue="#{p.id}"/>
+                            </p:selectOneMenu>
+                            <p:message id="msgPet" for="menuPet"/>
+                        </div>
+                    </div>
+
+                    <p:divider/>
+
+                    <div class="formgrid grid">
+                        <div class="field col-12 md:col-6">
+                            <p:outputLabel value="Veterinario Asignado" for="emp"/>
+                            <p:selectOneMenu id="emp" value="#{appointmentBean.appointment.employeeId}" required="true">
+                                <f:selectItem itemLabel="Seleccione Veterinario..." itemValue=""/>
+                                <f:selectItems value="#{appointmentBean.employees}" var="e"
+                                               itemLabel="#{e.fullName}" itemValue="#{e.id}"/>
+                            </p:selectOneMenu>
+                        </div>
+
+                        <div class="field col-12 md:col-6">
+                            <p:outputLabel value="Servicios a Realizar" for="services"/>
+                            <p:selectCheckboxMenu id="services" value="#{appointmentBean.selectedServices}"
+                                                  label="Seleccionar Servicios" multiple="true"
+                                                  converter="#{serviceConverter}" filter="true" filterMatchMode="contains"
+                                                  panelStyle="width: 300px">
+                                <f:selectItems value="#{appointmentBean.availableServices}" var="s"
+                                               itemLabel="#{s.name} - $#{s.price}" itemValue="#{s}"/>
+                                <p:ajax event="change" listener="#{appointmentBean.calculateTotal}" update="totalDisplay"/>
+                                <p:ajax event="toggleSelect" listener="#{appointmentBean.calculateTotal}" update="totalDisplay"/>
+                            </p:selectCheckboxMenu>
+                        </div>
+                    </div>
+
+                    <div class="field" style="text-align: right; margin-top: 10px;">
+                        <h3>Total Estimado:
+                            <h:outputText id="totalDisplay" value="#{appointmentBean.appointment.totalAmount}" style="color: green">
+                                <f:convertNumber type="currency" currencySymbol="$"/>
+                            </h:outputText>
+                        </h3>
+                    </div>
+
+                </p:outputPanel>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Guardar Cita" icon="pi pi-check"
+                                     actionListener="#{appointmentBean.save}"
+                                     update="manage-content :form:dt-appointments :form:msgs"
+                                     process="manage-content @this"
+                                     oncomplete="if (!args.validationFailed) PF('manageDialog').hide()" />
+                    <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('manageDialog').hide()" class="ui-button-secondary" />
+                </f:facet>
+            </p:dialog>
+        </h:form>
+
+        <h:form id="attendDialogForm">
+            <p:dialog header="Atender Paciente" showEffect="fade" modal="true" widgetVar="attendDialog" responsive="true" width="500">
+                <p:outputPanel id="attend-content" class="ui-fluid">
+
+                    <div class="field">
+                        <p:staticMessage severity="info" summary="INFO" detail="Agregue observaciones clínicas y cambie el estado." style="width: 100%"/>
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="obs" value="Observación Final / Diagnóstico"/>
+                        <p:inputTextarea id="obs" value="#{appointmentBean.finalObservationInput}" rows="5"
+                                         placeholder="Escriba aquí los detalles médicos, recetas o notas de la consulta..."/>
+                    </div>
+
+                    <div class="field">
+                        <p:outputLabel for="status" value="Estado de la Cita"/>
+                        <p:selectOneMenu id="status" value="#{appointmentBean.statusInput}">
+                            <f:selectItems value="#{appointmentBean.statuses}" var="s" itemLabel="#{s}" itemValue="#{s}"/>
+                        </p:selectOneMenu>
+                    </div>
+
+                </p:outputPanel>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Finalizar Atención" icon="pi pi-check"
+                                     actionListener="#{appointmentBean.saveAttend}"
+                                     update="attend-content :form:dt-appointments :form:msgs"
+                                     oncomplete="PF('attendDialog').hide()" />
+                    <p:commandButton value="Cerrar" icon="pi pi-times" onclick="PF('attendDialog').hide()" class="ui-button-secondary" />
+                </f:facet>
+            </p:dialog>
+        </h:form>
+
+    </ui:define>
+</ui:composition>

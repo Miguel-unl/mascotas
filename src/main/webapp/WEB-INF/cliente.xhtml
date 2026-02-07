@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+  <title>Registro Cliente</title>
+</h:head>
+
+<h:body>
+
+  <h:form>
+    <p:panel header="Registro de Cliente">
+
+      <p:inputText value="#{clienteBean.nombre}"
+                   placeholder="Nombre"/>
+
+      <br/><br/>
+
+      <p:inputText value="#{clienteBean.apellido}"
+                   placeholder="Apellido"/>
+
+      <br/><br/>
+
+      <p:commandButton value="Guardar"
+                       action="#{clienteBean.guardar}"
+                       update="@form"/>
+
+    </p:panel>
+  </h:form>
+
+</h:body>
+</html>

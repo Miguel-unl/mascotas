@@ -1,0 +1,81 @@
+/* Fuente moderna */
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f6f9; /* Gris muy suave, agradable a la vista */
+    font-size: 14px;
+}
+
+/* Encabezado */
+.top-bar {
+    background-color: #2c3e50; /* Azul oscuro profesional */
+    color: white;
+    padding: 0px 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.logo-text {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #ecf0f1;
+    text-decoration: none;
+    vertical-align: middle;
+}
+
+/* Ajustes de PrimeFaces para que se vea más limpio */
+.ui-menubar {
+    background: transparent !important;
+    border: none !important;
+}
+
+.ui-menubar .ui-menuitem-link {
+    color: white !important;
+}
+
+.ui-menubar .ui-menuitem-link:hover {
+    background-color: rgba(255,255,255,0.1) !important;
+    border-radius: 4px;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    padding: 20px;
+    color: #7f8c8d;
+    font-size: 0.9rem;
+    margin-top: 50px;
+    border-top: 1px solid #e0e0e0;
+}
+
+/* Contenedor principal para centrar contenido */
+.main-container {
+    max-width: 1200px;
+    margin: 20px auto;
+    padding: 0 15px;
+    min-height: 80vh;
+}
+/* Badges para Roles */
+.customer-badge {
+    border-radius: 2px;
+    padding: .25em .5rem;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+
+.status-admin {
+    background: #FFCDD2;
+    color: #C63737;
+}
+
+.status-veterinario {
+    background: #C8E6C9;
+    color: #256029;
+}
+
+.status-recepcionista {
+    background: #B3E5FC;
+    color: #23547B;
+}

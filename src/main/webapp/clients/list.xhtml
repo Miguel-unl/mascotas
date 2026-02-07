@@ -1,0 +1,125 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Directorio de Clientes</ui:define>
+
+    <ui:define name="content">
+        <h:form id="form">
+            <p:growl id="messages" showDetail="true" />
+
+            <div class="card crud-demo">
+
+                <p:toolbar>
+                    <p:toolbarGroup>
+                        <p:commandButton value="Nuevo Cliente" icon="pi pi-user-plus"
+                                         actionListener="#{clientBean.prepareCreate}"
+                                         update=":dialogs:manage-content"
+                                         oncomplete="PF('manageDialog').show()"
+                                         styleClass="ui-button-success" style="margin-right: .5rem">
+                            <p:resetInput target=":dialogs:manage-content" />
+                        </p:commandButton>
+                    </p:toolbarGroup>
+                </p:toolbar>
+
+                <p:dataTable id="dt-clients" widgetVar="dtClients" var="client"
+                             value="#{clientBean.clients}"
+                             reflow="true" paginator="true" rows="10" paginatorPosition="bottom"
+                             globalFilterFunction="#{clientBean.globalFilterFunction}"> <f:facet name="header">
+                    <div class="flex justify-content-between align-items-center">
+                        <span style="font-weight: bold; font-size: 1.2rem">Clientes Registrados</span>
+                        <span class="filter-container ui-input-icon-left">
+                                <i class="pi pi-search"></i>
+                                <p:inputText id="globalFilter" onkeyup="PF('dtClients').filter()" placeholder="Buscar..." />
+                            </span>
+                    </div>
+                </f:facet>
+
+                    <p:column headerText="Nombre" sortBy="#{client.firstName}" filterBy="#{client.firstName}">
+                        <h:outputText value="#{client.firstName} #{client.lastName}" />
+                    </p:column>
+
+                    <p:column headerText="Cédula" sortBy="#{client.identification}" filterBy="#{client.identification}">
+                        <h:outputText value="#{client.identification}" />
+                    </p:column>
+
+                    <p:column headerText="Teléfono">
+                        <h:outputText value="#{client.phone}" />
+                    </p:column>
+
+                    <p:column headerText="Email">
+                        <h:outputText value="#{client.email}" />
+                    </p:column>
+
+                    <p:column exportable="false" style="text-align: center;">
+
+                        <p:button icon="pi pi-github" styleClass="rounded-button ui-button-info ui-button-outlined"
+                                  outcome="/pets/list.xhtml" title="Ver Mascotas">
+                            <f:param name="ownerId" value="#{client.id}"/>
+                        </p:button>
+
+                        <p:commandButton icon="pi pi-pencil" update=":dialogs:manage-content"
+                                         oncomplete="PF('manageDialog').show()"
+                                         styleClass="edit-button rounded-button ui-button-success" process="@this"
+                                         style="margin-left: 5px;">
+                            <f:setPropertyActionListener value="#{client}" target="#{clientBean.currentClient}" />
+                            <p:resetInput target=":dialogs:manage-content" />
+                        </p:commandButton>
+
+                    </p:column>
+
+                </p:dataTable>
+            </div>
+        </h:form>
+
+        <h:form id="dialogs">
+            <p:dialog header="Datos del Cliente" showEffect="fade" modal="true" widgetVar="manageDialog" responsive="true">
+                <p:outputPanel id="manage-content" class="ui-fluid">
+                    <p:outputPanel rendered="#{not empty clientBean.currentClient}">
+
+                        <div class="field">
+                            <p:outputLabel for="cedula" value="Cédula / Identificación" />
+                            <p:inputText id="cedula" value="#{clientBean.currentClient.identification}" required="true" />
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="fname" value="Nombres" />
+                            <p:inputText id="fname" value="#{clientBean.currentClient.firstName}" required="true" />
+                        </div>
+                        <div class="field">
+                            <p:outputLabel for="lname" value="Apellidos" />
+                            <p:inputText id="lname" value="#{clientBean.currentClient.lastName}" required="true" />
+                        </div>
+
+                        <div class="formgrid grid">
+                            <div class="field col">
+                                <p:outputLabel for="phone" value="Teléfono" />
+                                <p:inputText id="phone" value="#{clientBean.currentClient.phone}" />
+                            </div>
+                            <div class="field col">
+                                <p:outputLabel for="email" value="Email" />
+                                <p:inputText id="email" value="#{clientBean.currentClient.email}" />
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <p:outputLabel for="address" value="Dirección" />
+                            <p:inputTextarea id="address" value="#{clientBean.currentClient.address}" rows="3" />
+                        </div>
+
+                    </p:outputPanel>
+                </p:outputPanel>
+
+                <f:facet name="footer">
+                    <p:commandButton value="Guardar" icon="pi pi-check" actionListener="#{clientBean.save}"
+                                     update="manage-content :form:dt-clients :form:messages"
+                                     oncomplete="PF('manageDialog').hide()" />
+                    <p:commandButton value="Cancelar" icon="pi pi-times" onclick="PF('manageDialog').hide()"
+                                     class="ui-button-secondary" />
+                </f:facet>
+            </p:dialog>
+        </h:form>
+    </ui:define>
+</ui:composition>

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title><ui:insert name="title">Vet System</ui:insert></title>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <h:outputStylesheet library="css" name="styles.css"/>
+    <h:outputStylesheet library="webjars" name="primeflex/3.3.1/primeflex.min.css" />
+</h:head>
+
+<h:body>
+    <h:form>
+        <p:growl id="messages" showDetail="true" life="3000"/>
+    </h:form>
+
+    <div class="top-bar">
+        <h:form>
+            <div style="display: flex; justify-content: space-between; align-items: center; height: 60px;">
+
+                <div>
+                    <span class="logo-text">🐾 VetManager</span>
+                </div>
+
+                <h:panelGroup rendered="#{userSessionBean.loggedIn}">
+                    <p:menubar styleClass="ui-noborder">
+                        <p:menuitem value="Inicio" icon="pi pi-home" outcome="/index.xhtml"/>
+
+                        <p:submenu label="Pacientes" icon="pi pi-users">
+                            <p:menuitem value="Clientes" icon="pi pi-user" outcome="/clients/list.xhtml"/>
+                        </p:submenu>
+
+                        <p:submenu label="Médico" icon="pi pi-briefcase">
+                            <p:menuitem value="Agenda" icon="pi pi-calendar" outcome="/appointments/agenda.xhtml"/>
+                        </p:submenu>
+
+                        <p:submenu label="Administración" icon="pi pi-cog"
+                                   rendered="#{userSessionBean.currentUser.role == 'ADMIN'}">
+                            <p:menuitem value="Empleados" icon="pi pi-id-card" outcome="/admin/employees.xhtml"/>
+                            <p:menuitem value="Reporte Ventas" icon="pi pi-dollar" outcome="/admin/sales.xhtml"/>
+                        </p:submenu>
+
+                        <p:menuitem value="Salir" icon="pi pi-power-off"
+                                    action="#{userSessionBean.logout}"
+                                    ajax="false"/>
+                    </p:menubar>
+                </h:panelGroup>
+            </div>
+        </h:form>
+    </div>
+
+    <div class="main-container">
+        <ui:insert name="content">
+            Contenido por defecto
+        </ui:insert>
+    </div>
+
+    <div class="footer">
+        <p>VetManager System © 2026 - Gestión Veterinaria Profesional</p>
+    </div>
+
+</h:body>
+</html>

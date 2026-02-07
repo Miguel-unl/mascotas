@@ -1,0 +1,128 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+    <f:metadata>
+        <f:viewParam name="returnTo" value="#{petRegistrationBean.returnTo}"/>
+    </f:metadata>
+    <ui:define name="title">Registro de Paciente</ui:define>
+
+    <ui:define name="content">
+        <h:form id="form">
+            <p:growl id="msgs" showDetail="true"/>
+
+            <div class="card">
+                <h2>Nuevo Ingreso</h2>
+                <p:messages showDetail="true" closable="true"/>
+
+                <div class="grid formgrid">
+
+                    <div class="col-12 md:col-6">
+                        <p:panel header="1. Datos del Dueño (Propietario)" style="height: 100%">
+
+                            <div class="field-radiobutton" style="margin-bottom: 20px; background: #f4f6f9; padding: 10px; border-radius: 5px;">
+                                <p:selectOneRadio value="#{petRegistrationBean.existingClientMode}" layout="responsive" columns="2">
+                                    <f:selectItem itemLabel="Registrar Nuevo Dueño" itemValue="#{false}" />
+                                    <f:selectItem itemLabel="Buscar Dueño Existente" itemValue="#{true}" />
+                                    <p:ajax update="panel-owner-new panel-owner-exist" />
+                                </p:selectOneRadio>
+                            </div>
+
+                            <p:outputPanel id="panel-owner-exist">
+                                <p:outputPanel rendered="#{petRegistrationBean.existingClientMode}">
+                                    <div class="field">
+                                        <p:outputLabel value="Buscar Cliente (Nombre o ID)" for="acClient"/>
+                                        <p:autoComplete id="acClient" value="#{petRegistrationBean.selectedExistingClient}"
+                                                        completeMethod="#{petRegistrationBean.completeClient}"
+                                                        var="c" itemLabel="#{c.firstName} #{c.lastName}" itemValue="#{c}"
+                                                        converter="#{clientConverter}" forceSelection="true"
+                                                        placeholder="Escribe para buscar..."
+                                                        scrollHeight="250" style="width: 100%;" inputStyle="width: 100%">
+                                            <p:column>
+                                                <span style="font-weight: bold">#{c.firstName} #{c.lastName}</span><br/>
+                                                <span style="font-size: small; color: grey">ID: #{c.id}</span>
+                                            </p:column>
+                                        </p:autoComplete>
+                                        <small>Selecciona el dueño de la lista desplegable.</small>
+                                    </div>
+                                </p:outputPanel>
+                            </p:outputPanel>
+
+                            <p:outputPanel id="panel-owner-new">
+                                <p:outputPanel rendered="#{!petRegistrationBean.existingClientMode}" class="ui-fluid">
+                                    <div class="field">
+                                        <p:outputLabel for="fname" value="Nombres"/>
+                                        <p:inputText id="fname" value="#{petRegistrationBean.client.firstName}" required="true"/>
+                                    </div>
+                                    <div class="field">
+                                        <p:outputLabel for="lname" value="Apellidos"/>
+                                        <p:inputText id="lname" value="#{petRegistrationBean.client.lastName}" required="true"/>
+                                    </div>
+                                    <div class="formgrid grid">
+                                        <div class="field col">
+                                            <p:outputLabel for="phone" value="Teléfono"/>
+                                            <p:inputText id="phone" value="#{petRegistrationBean.client.phone}"/>
+                                        </div>
+                                        <div class="field col">
+                                            <p:outputLabel for="email" value="Email"/>
+                                            <p:inputText id="email" value="#{petRegistrationBean.client.email}"/>
+                                        </div>
+                                    </div>
+                                </p:outputPanel>
+                            </p:outputPanel>
+
+                        </p:panel>
+                    </div>
+
+                    <div class="col-12 md:col-6">
+                        <p:panel header="2. Datos del Paciente (Mascota)" style="height: 100%">
+                            <div class="ui-fluid">
+                                <div class="field">
+                                    <p:outputLabel for="pname" value="Nombre Mascota"/>
+                                    <p:inputText id="pname" value="#{petRegistrationBean.pet.name}" required="true"/>
+                                </div>
+
+                                <div class="formgrid grid">
+                                    <div class="field col">
+                                        <p:outputLabel for="species" value="Especie"/>
+                                        <p:selectOneMenu id="species" value="#{petRegistrationBean.pet.species}" editable="true">
+                                            <f:selectItem itemLabel="Perro" itemValue="Perro"/>
+                                            <f:selectItem itemLabel="Gato" itemValue="Gato"/>
+                                            <f:selectItem itemLabel="Ave" itemValue="Ave"/>
+                                            <f:selectItem itemLabel="Otro" itemValue="Otro"/>
+                                        </p:selectOneMenu>
+                                    </div>
+                                    <div class="field col">
+                                        <p:outputLabel for="breed" value="Raza"/>
+                                        <p:inputText id="breed" value="#{petRegistrationBean.pet.breed}"/>
+                                    </div>
+                                </div>
+
+                                <div class="formgrid grid">
+                                    <div class="field col">
+                                        <p:outputLabel for="weight" value="Peso (kg)"/>
+                                        <p:inputNumber id="weight" value="#{petRegistrationBean.pet.weight}" symbol=" kg" symbolPosition="s"/>
+                                    </div>
+                                    <div class="field col">
+                                        <p:outputLabel for="birth" value="Nacimiento (Aprox)"/>
+                                        <p:datePicker id="birth" value="#{petRegistrationBean.pet.birthDate}" pattern="yyyy-MM-dd" showIcon="true"/>
+                                    </div>
+                                </div>
+                            </div>
+                        </p:panel>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 20px;">
+                    <p:commandButton value="Guardar Registro Completo" action="#{petRegistrationBean.saveAll}"
+                                     update="form" icon="pi pi-check"
+                                     styleClass="ui-button-raised ui-button-success"
+                                     style="width: 300px; height: 50px; font-weight: bold;"/>
+                </div>
+
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>

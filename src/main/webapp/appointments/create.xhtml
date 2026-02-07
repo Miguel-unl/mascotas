@@ -1,0 +1,122 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="title">Agendar Nueva Cita</ui:define>
+
+    <f:metadata>
+        <f:viewParam name="petId" value="#{appointmentCreateBean.petId}"/>
+        <f:viewAction action="#{appointmentCreateBean.onLoad}"/>
+    </f:metadata>
+
+    <ui:define name="content">
+        <h:form id="form">
+            <p:growl id="msgs" showDetail="true"/>
+
+            <div class="card">
+                <h2>Programación de Cita Médica</h2>
+
+                <div class="grid formgrid">
+
+                    <div class="col-12 md:col-4">
+                        <p:panel header="Paciente (Mascota)" style="height: 100%">
+
+                            <p:outputPanel rendered="#{appointmentCreateBean.selectedPet == null}">
+                                <div class="field">
+                                    <p:outputLabel value="Buscar Mascota Registrada" for="acPet"/>
+                                    <p:autoComplete id="acPet" value="#{appointmentCreateBean.selectedPet}"
+                                                    completeMethod="#{appointmentCreateBean.completePet}"
+                                                    var="p" itemLabel="#{p.name} (Dueño ID: #{p.ownerId})" itemValue="#{p}"
+                                                    converter="#{petConverter}" forceSelection="true"
+                                                    placeholder="Escribe nombre..." scrollHeight="250"
+                                                    style="width: 100%" inputStyle="width: 100%">
+                                        <p:ajax event="itemSelect" listener="#{appointmentCreateBean.onPetSelect}" update="panelPetInfo" />
+                                    </p:autoComplete>
+                                </div>
+
+                                <p:divider align="center" type="dashed"><b>O</b></p:divider>
+
+                                <p:button value="Registrar Nueva Mascota" icon="pi pi-plus"
+                                          outcome="/pets/register.xhtml"
+                                          styleClass="ui-button-outlined ui-button-warning" style="width: 100%">
+                                    <f:param name="returnTo" value="appointment"/>
+                                </p:button>
+                            </p:outputPanel>
+
+                            <p:outputPanel id="panelPetInfo">
+                                <p:outputPanel rendered="#{appointmentCreateBean.selectedPet != null}">
+                                    <div style="text-align: center; background: #f0fdf4; padding: 15px; border-radius: 8px; border: 1px solid #bbf7d0;">
+                                        <i class="pi pi-check-circle" style="font-size: 2rem; color: #22c55e;"></i>
+                                        <h3>#{appointmentCreateBean.selectedPet.name}</h3>
+                                        <p>Especie: #{appointmentCreateBean.selectedPet.species}</p>
+                                        <p>Raza: #{appointmentCreateBean.selectedPet.breed}</p>
+                                        <p:commandButton icon="pi pi-times" value="Cambiar Mascota"
+                                                         action="#{appointmentCreateBean.setSelectedPet(null)}"
+                                                         update="panelPetInfo" styleClass="ui-button-danger ui-button-flat ui-button-sm"/>
+                                    </div>
+                                </p:outputPanel>
+                            </p:outputPanel>
+
+                        </p:panel>
+                    </div>
+
+                    <div class="col-12 md:col-8">
+                        <p:panel header="Detalles de la Consulta" style="height: 100%">
+
+                            <div class="formgrid grid">
+                                <div class="field col-12 md:col-6">
+                                    <p:outputLabel for="vet" value="Veterinario Asignado"/>
+                                    <p:selectOneMenu id="vet" value="#{appointmentCreateBean.appointment.employeeId}" required="true" style="width: 100%">
+                                        <f:selectItem itemLabel="Seleccione..." itemValue=""/>
+                                        <f:selectItems value="#{appointmentCreateBean.veterinarians}" var="v"
+                                                       itemLabel="#{v.firstName} #{v.lastName}" itemValue="#{v.id}"/>
+                                    </p:selectOneMenu>
+                                </div>
+
+                                <div class="field col-12 md:col-6">
+                                    <p:outputLabel for="date" value="Fecha y Hora"/>
+                                    <p:datePicker id="date" value="#{appointmentCreateBean.appointment.dateTime}"
+                                                  showTime="true" pattern="dd/MM/yyyy HH:mm" stepMinute="30"
+                                                  showIcon="true" required="true" />
+                                </div>
+                            </div>
+
+                            <p:divider />
+
+                            <h4>Seleccionar Servicios (Múltiples)</h4>
+                            <p:dataTable id="dt-services" var="srv" value="#{appointmentCreateBean.availableServices}"
+                                         selection="#{appointmentCreateBean.selectedServices}" rowKey="#{srv.id}"
+                                         style="margin-bottom:0" scrollable="true" scrollHeight="250">
+
+                                <p:column selectionMode="multiple" style="width:50px;text-align:center"/>
+
+                                <p:column headerText="Servicio">
+                                    <h:outputText value="#{srv.name}" style="font-weight: bold"/>
+                                </p:column>
+
+                                <p:column headerText="Precio">
+                                    <h:outputText value="#{srv.price}">
+                                        <f:convertNumber type="currency" currencySymbol="$"/>
+                                    </h:outputText>
+                                </p:column>
+                            </p:dataTable>
+
+                        </p:panel>
+                    </div>
+                </div>
+
+                <div style="margin-top: 20px; text-align: right;">
+                    <p:button value="Cancelar" outcome="/index.xhtml" styleClass="ui-button-secondary" style="margin-right: 10px"/>
+
+                    <p:commandButton value="Confirmar Cita" action="#{appointmentCreateBean.save}"
+                                     icon="pi pi-calendar-plus" styleClass="ui-button-primary ui-button-raised"
+                                     style="font-size: 1.2rem; width: 200px;" update="form"/>
+                </div>
+
+            </div>
+        </h:form>
+    </ui:define>
+</ui:composition>
